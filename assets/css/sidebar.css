@@ -1,0 +1,60 @@
+/* Menú lateral de SIGA */
+.sidebar {
+  width: min(280px, 100%);
+  min-height: 100vh;
+}
+
+.sidebar .btn-toggle,
+.sidebar li a {
+  color: var(--bs-emphasis-color);
+  padding: .5rem .75rem;
+  border: 0;
+}
+
+/* Botones y flechas de las secciones */
+.sidebar .btn-toggle {
+  font-weight: 600;
+}
+
+.sidebar .btn-toggle::before {
+  content: "";
+  width: .6rem;
+  height: .6rem;
+  margin-right: .65rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  opacity: .55;
+  transform: rotate(-45deg);
+}
+
+.sidebar .btn-toggle[aria-expanded="true"]::before {
+  transform: rotate(45deg);
+}
+
+/* Submenús */
+.sidebar li a {
+  padding: .375rem .75rem .375rem 2rem;
+}
+
+.sidebar :is(.btn-toggle, li a):not(.active):hover {
+  background: var(--bs-tertiary-bg);
+}
+
+/* Selección azul */
+.sidebar .active,
+.sidebar .active:hover {
+  color: white;
+  background: var(--bs-primary);
+}
+
+.sidebar .active::before {
+  opacity: 1;
+}
+
+/* En móviles el menú queda encima del contenido */
+@media (max-width: 767px) {
+  .sidebar {
+    width: 100%;
+    min-height: auto;
+  }
+}

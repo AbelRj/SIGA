@@ -1,0 +1,22 @@
+/* La hoja impresa usa los colores del modelo aunque SIGA esté en modo oscuro. */
+body { max-width: 210mm; margin: auto; background: #edf2fa; }
+main { background: white; padding: 14mm; font: 10px/1.35 Arial, sans-serif; overflow-wrap: anywhere; }
+table { width: 100%; border-collapse: collapse; }
+td, th { padding: 2px 5px; }
+th { background: #204e75; color: white; }
+header td, footer th, .resumen td { border: 1px solid #18374f; }
+.cliente { width: 55%; }
+.detalle { border: 1px solid #6987ac; }
+.detalle td { border-bottom: 1px solid #809aba; padding-block: 5px; }
+.detalle tr:nth-child(odd) { background: #dae5f6; }
+.detalle th:nth-child(2) { width: 40%; }
+.detalle td:last-child { white-space: nowrap; }
+.destacado { background: #fff000; font-weight: bold; padding: 2px 5px; }
+tr, footer, .resumen { break-inside: avoid; }
+
+/* El navegador repite los encabezados si hay más de una página. */
+@page { size: A4; margin: 14mm; }
+@media print {
+  body { background: white; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  main { padding: 0; }
+}

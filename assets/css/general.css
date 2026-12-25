@@ -1,0 +1,111 @@
+/* Distribución común del menú y el contenido */
+body {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+@media (max-width: 767px) {
+  body {
+    grid-template-columns: 100%;
+    grid-template-rows: auto 1fr;
+  }
+}
+.bd-mode-toggle .bi { fill: currentColor; }
+/* Colores de EL’ENMOLL. Bootstrap aplica el tema elegido en el menú. */
+:root, [data-bs-theme="light"] {
+  --bs-primary: #4057a5;
+  --siga-acento: var(--bs-primary);
+  --bs-primary-rgb: 64, 87, 165;
+  --bs-primary-bg-subtle: #f5f7fb;
+  --bs-primary-text-emphasis: #263c83;
+  --bs-primary-border-subtle: #dce3f6;
+  --bs-link-color-rgb: var(--bs-primary-rgb);
+  --bs-link-hover-color-rgb: 43, 62, 132;
+  --bs-body-color: #192338;
+  --bs-body-color-rgb: 25, 35, 56;
+  --siga-fila: #f2f3f6;
+  --siga-grupo: #e7ecfa;
+}
+
+/* De noche aclaramos los textos azules y oscurecemos el fondo de trabajo. */
+[data-bs-theme="dark"] {
+  --bs-primary: #465fb1;
+  --siga-acento: #afc1ff;
+  --bs-primary-rgb: 175, 193, 255;
+  --bs-primary-bg-subtle: #111724;
+  --bs-primary-text-emphasis: #d2dcff;
+  --bs-primary-border-subtle: #435582;
+  --bs-link-color-rgb: var(--bs-primary-rgb);
+  --bs-link-hover-color-rgb: 211, 221, 255;
+  --bs-body-bg: #1b2333;
+  --bs-body-bg-rgb: 27, 35, 51;
+  --bs-body-color: #edf1fb;
+  --bs-body-color-rgb: 237, 241, 251;
+  --bs-tertiary-bg: #263146;
+  --bs-tertiary-bg-rgb: 38, 49, 70;
+  --bs-border-color: #42506a;
+  --siga-fila: #222d40;
+  --siga-grupo: #30416a;
+}
+
+/* Bootstrap también usa esta variable cuando el título lleva la clase h3 o h5. */
+main { --bs-heading-color: var(--siga-acento); }
+main :is(h1, h2).fw-bold, .breadcrumb-item.active { color: var(--siga-acento); }
+
+/* Los botones principales y el selector de tema comparten el azul del logo. */
+.btn-bd-primary { --bs-btn-font-weight: 600; }
+.btn-primary, .btn-bd-primary {
+  --bs-btn-color: white;
+  --bs-btn-bg: var(--bs-primary);
+  --bs-btn-border-color: var(--bs-primary);
+  --bs-btn-hover-color: white;
+  --bs-btn-hover-bg: #35498f;
+  --bs-btn-hover-border-color: #35498f;
+  --bs-btn-active-color: white;
+  --bs-btn-active-bg: #2d3e79;
+  --bs-btn-active-border-color: #2d3e79;
+  --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--siga-acento);
+  --bs-btn-border-color: var(--siga-acento);
+  --bs-btn-hover-bg: var(--bs-primary);
+  --bs-btn-hover-border-color: var(--bs-primary);
+  --bs-btn-active-bg: var(--bs-primary);
+  --bs-btn-active-border-color: var(--bs-primary);
+  --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--siga-acento);
+  box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .22);
+}
+.dropdown-menu { --bs-dropdown-link-active-bg: var(--bs-primary); }
+.pagination {
+  --bs-pagination-color: var(--siga-acento);
+  --bs-pagination-active-bg: var(--bs-primary);
+  --bs-pagination-active-border-color: var(--bs-primary);
+}
+
+/* Encabezados azules, filas alternas y grupos de cotización más suaves. */
+thead.table-primary {
+  --bs-table-bg: var(--bs-primary);
+  --bs-table-color: white;
+  --bs-table-border-color: var(--bs-primary);
+}
+.table-hover tbody tr:nth-child(odd) { --bs-table-bg: var(--siga-fila); }
+tbody tr.table-primary {
+  --bs-table-bg: var(--siga-grupo);
+  --bs-table-color: var(--bs-primary-text-emphasis);
+  --bs-table-border-color: var(--bs-primary-border-subtle);
+}
+.bd-mode-toggle {
+  z-index: 1500;
+}
+.bd-mode-toggle .bi {
+  width: 1em;
+  height: 1em;
+}
+.bd-mode-toggle .dropdown-menu .active .bi {
+  display: block !important;
+}
