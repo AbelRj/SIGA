@@ -17,10 +17,8 @@ $cargo = $_POST['cargo'] ?? '';
 $estado = $_POST['estado'] ?? 'activo';
 
 // 2. Preparar los campos opcionales.
-$fabricaId = $_POST['fabrica_id'] ?? '';
-if ($fabricaId === '') {
-    $fabricaId = null;
-}
+// La fábrica se consulta desde la sede. Sin asignación guardamos NULL.
+$sedeId = ($_POST['sede_id'] ?? '') ?: null;
 // Los campos únicos sin valor se guardan como NULL para evitar falsos duplicados.
 $dni = trim($_POST['dni'] ?? '');
 if ($dni === '') {
@@ -89,7 +87,7 @@ $datos = [
     'contacto_emergencia' => $_POST['contacto_emergencia'],
     'telefono_emergencia' => $_POST['telefono_emergencia'],
     'cargo'               => $cargo,
-    'fabrica_id'          => $fabricaId,
+    'sede_id'             => $sedeId,
     'estado'              => $estado,
     'foto_mime'           => $tipoFoto,
     'foto_contenido'      => $contenidoFoto,
@@ -99,12 +97,12 @@ $sql = "INSERT INTO personal (
             dni, nombres, apellido_paterno, apellido_materno,
             fecha_nacimiento, telefono, email, direccion,
             contacto_emergencia, telefono_emergencia, cargo,
-            fabrica_id, estado, foto_mime, foto_contenido
+            sede_id, estado, foto_mime, foto_contenido
         ) VALUES (
             :dni, :nombres, :apellido_paterno, :apellido_materno,
             :fecha_nacimiento, :telefono, :email, :direccion,
             :contacto_emergencia, :telefono_emergencia, :cargo,
-            :fabrica_id, :estado, :foto_mime, :foto_contenido
+            :sede_id, :estado, :foto_mime, :foto_contenido
         )";
 
 // 5. PDO prepara la consulta y recibe los valores por separado.

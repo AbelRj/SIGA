@@ -21,7 +21,12 @@ if ($buscar !== '') {
     $valores[] = "%$buscar%";
 }
 // Estos tres filtros buscan coincidencias exactas.
-foreach (['fabrica_id', 'cargo', 'estado'] as $campo) {
+// La fábrica se obtiene a través de la sede del trabajador.
+if (($_GET['empresa_id'] ?? '') !== '') {
+    $filtros[] = 's.empresa_id = ?';
+    $valores[] = $_GET['empresa_id'];
+}
+foreach (['cargo', 'estado'] as $campo) {
     if (isset($_GET[$campo]) && $_GET[$campo] !== '') {
         $filtros[] = "p.$campo = ?";
         $valores[] = $_GET[$campo];
@@ -34,7 +39,8 @@ if ($filtros) {
 }
 
 // Contar los resultados antes de pedir solo los de la página actual.
-$conteo = $conexion->prepare('SELECT COUNT(*) FROM personal p' . $condiciones);
+$origen = ' FROM personal p LEFT JOIN sedes_empresa s ON s.id = p.sede_id';
+$conteo = $conexion->prepare('SELECT COUNT(*)' . $origen . $condiciones);
 $conteo->execute($valores);
 $total = (int) $conteo->fetchColumn();
 $porPagina = 6;
@@ -53,8 +59,8 @@ $inicio = ($pagina - 1) * $porPagina;
 // LEFT JOIN conserva a los trabajadores que aún no tienen fábrica asignada.
 // Traemos el DNI completo como texto para conservar los ceros iniciales.
 $sql = "SELECT p.id, p.nombres, p.apellido_paterno, p.apellido_materno,
-               p.dni, p.cargo, p.estado, f.nombre_empresa
-        FROM personal p LEFT JOIN empresas f ON f.id = p.fabrica_id
+               p.dni, p.cargo, p.estado, f.nombre_empresa, s.nombre AS sede
+        $origen LEFT JOIN empresas f ON f.id = s.empresa_id
         $condiciones ORDER BY p.nombres, p.apellido_paterno, p.id
         LIMIT $porPagina OFFSET $inicio";
 $consulta = $conexion->prepare($sql);

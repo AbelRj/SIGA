@@ -17,6 +17,12 @@ require __DIR__ . '/../../../templates/sidebar.php';
     <h1 class="h3 fw-bold mb-3">Lista de clientes</h1>
     <?php if (isset($_GET['actualizado'])): ?>
       <div class="alert alert-success" role="status">Cliente actualizado correctamente.</div>
+    <?php elseif (isset($_GET['eliminado'])): ?>
+      <div class="alert alert-success" role="status">Cliente eliminado correctamente.</div>
+    <?php elseif (isset($_GET['con_cotizaciones'])): ?>
+      <div class="alert alert-warning" role="alert">No se puede eliminar al cliente porque tiene cotizaciones asociadas.</div>
+    <?php elseif (isset($_GET['error_eliminar'])): ?>
+      <div class="alert alert-danger" role="alert">No se pudo eliminar al cliente.</div>
     <?php endif ?>
     <div class="card shadow-sm rounded-3">
       <div class="card-body">
@@ -87,6 +93,14 @@ require __DIR__ . '/../../../templates/sidebar.php';
                     </button>
                     <a href="cliente.php?id=<?= rawurlencode($cliente['id_cliente']) ?>" class="btn btn-primary"
                        title="Editar" aria-label="Editar a <?= textoCliente($nombre) ?>"><i class="bi bi-pencil"></i></a>
+                    <!-- Confirmar el cliente de esta fila antes de enviar su ID por POST. -->
+                    <form class="d-inline" method="post" action="/SIGA/crudC/eliminarC.php"
+                          data-cliente="<?= textoCliente($nombre) ?>" onsubmit="return confirm('¿Eliminar a ' + this.dataset.cliente + ' (' + this.elements.id_cliente.value + ')? Esta acción no se puede deshacer.')">
+                      <input type="hidden" name="id_cliente" value="<?= textoCliente($cliente['id_cliente']) ?>">
+                      <button class="btn btn-danger" title="Eliminar" aria-label="Eliminar a <?= textoCliente($nombre) ?>">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </form>
                   </td>
                 </tr>
               <?php endforeach ?>

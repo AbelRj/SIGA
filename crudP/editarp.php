@@ -30,7 +30,7 @@ $sql = "UPDATE personal SET
             contacto_emergencia = :contacto_emergencia,
             telefono_emergencia = :telefono_emergencia,
             cargo = :cargo,
-            fabrica_id = :fabrica_id,
+            sede_id = :sede_id,
             estado = :estado,
             foto_mime = COALESCE(:foto_mime, foto_mime),
             foto_contenido = COALESCE(:foto_contenido, foto_contenido)
@@ -55,7 +55,7 @@ try {
         'contacto_emergencia' => $_POST['contacto_emergencia'],
         'telefono_emergencia' => $_POST['telefono_emergencia'],
         'cargo'               => $_POST['cargo'],
-        'fabrica_id'          => $_POST['fabrica_id'] ?: null,
+        'sede_id'             => ($_POST['sede_id'] ?? '') ?: null,
         'estado'              => $_POST['estado'],
         'foto_mime'           => $tipoFoto,
         'foto_contenido'      => $foto

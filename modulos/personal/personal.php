@@ -12,7 +12,10 @@ if ($esEdicion) {
         http_response_code(400);
         exit('ID de trabajador inválido.');
     }
-    $stmt = $conexion->prepare('SELECT * FROM personal WHERE id = :id');
+    // La sede guardada nos indica a qué fábrica pertenece el trabajador.
+    $stmt = $conexion->prepare('SELECT p.*, s.empresa_id FROM personal p
+                               LEFT JOIN sedes_empresa s ON s.id = p.sede_id
+                               WHERE p.id = :id');
     $stmt->execute(['id' => $id]);
     $trabajador = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$trabajador) {
@@ -28,6 +31,8 @@ require __DIR__ . '/../../templates/header.php';
 // Cargar las fábricas en orden alfabético para el desplegable.
 $sql = "SELECT id, nombre_empresa FROM empresas ORDER BY nombre_empresa ASC";
 $fabricas = $conexion->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+$sedes = $conexion->query('SELECT id, empresa_id, nombre FROM sedes_empresa ORDER BY nombre')
+                  ->fetchAll(PDO::FETCH_ASSOC);
 require_once __DIR__ . '/../../templates/sidebar.php';
 
 
@@ -36,7 +41,8 @@ require_once __DIR__ . '/../../templates/sidebar.php';
 // Al editar, usar los datos guardados. Al registrar, empezar sin cargo
 // ni fábrica y con el estado Activo.
 $cargoActual = $trabajador['cargo'] ?? '';
-$fabricaActual = $trabajador['fabrica_id'] ?? null;
+$fabricaActual = $trabajador['empresa_id'] ?? null;
+$sedeActual = $trabajador['sede_id'] ?? '';
 $estadoActual = $trabajador['estado'] ?? 'activo';
 
 // Si el trabajador no tiene foto, mostrar el avatar predeterminado.
@@ -134,7 +140,7 @@ if (!empty($trabajador['foto_contenido']) && in_array($tipoFoto, ['image/jpeg', 
           Datos laborales
         </h2>
         <div class="row g-3">
-          <label class="col-lg-4">Cargo
+          <label class="col-md-6 col-xl-3">Cargo
             <select name="cargo" class="form-select">
               <option value="">Seleccione un cargo</option>
 
@@ -152,8 +158,9 @@ if (!empty($trabajador['foto_contenido']) && in_array($tipoFoto, ['image/jpeg', 
           </label>
 
 
-          <label class="col-lg-4">Fábrica
-            <select name="fabrica_id" class="form-select">
+          <!-- La fábrica solo filtra las opciones. Guardamos únicamente sede_id. -->
+          <label class="col-md-6 col-xl-3">Fábrica
+            <select id="fabrica" class="form-select">
               <option value="">Seleccione una fábrica</option>
 
               <?php foreach ($fabricas as $fabrica): ?>
@@ -168,7 +175,13 @@ if (!empty($trabajador['foto_contenido']) && in_array($tipoFoto, ['image/jpeg', 
             </select>
           </label>
 
-          <label class="col-lg-4">Estado
+          <label class="col-md-6 col-xl-3">Sede
+            <select id="sede" name="sede_id" class="form-select">
+              <option value="">Seleccione una sede</option>
+            </select>
+          </label>
+
+          <label class="col-md-6 col-xl-3">Estado
             <!-- crearP.php recibe el valor elegido en $_POST['estado']. -->
             <select name="estado" class="form-select">
               <option value="activo" <?= $estadoActual === 'activo' ? 'selected' : '' ?>>Activo</option>
@@ -215,5 +228,28 @@ if (!empty($trabajador['foto_contenido']) && in_array($tipoFoto, ['image/jpeg', 
     </form>
   </div>
 </main>
+<script>
+// Cargar las sedes una sola vez y mostrar únicamente las de la fábrica elegida.
+const fabrica = document.getElementById('fabrica')
+const sede = document.getElementById('sede')
+const sedes = <?= json_encode($sedes, JSON_HEX_TAG) ?>;
+const sedeOriginal = '<?= $sedeActual ?>'
+
+function mostrarSedes(seleccionada) {
+  const opciones = sedes.filter(s => String(s.empresa_id) === fabrica.value)
+  sede.replaceChildren(new Option('Seleccione una sede', ''))
+  for (const opcion of opciones) {
+    sede.add(new Option(opcion.nombre, opcion.id))
+  }
+  sede.disabled = !fabrica.value
+  // Si hay varias sedes, el usuario elige una. Si no hay fábrica, puede guardar sin sede.
+  sede.required = Boolean(fabrica.value)
+  sede.value = opciones.length === 1 ? opciones[0].id : seleccionada
+}
+
+fabrica.onchange = () => mostrarSedes('')
+fabrica.form.addEventListener('reset', () => setTimeout(() => mostrarSedes(sedeOriginal), 0))
+mostrarSedes(sedeOriginal)
+</script>
 <script src="/SIGA/assets/js/foto-personal.js?v=<?= filemtime(__DIR__ . '/../../assets/js/foto-personal.js') ?>"></script>
 <?php require __DIR__ . '/../../templates/footer.php'; ?>

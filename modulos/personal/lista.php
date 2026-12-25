@@ -30,7 +30,7 @@ require __DIR__ . '/../../templates/sidebar.php';
           // Cada lista contiene el título y las opciones del desplegable.
           // Para los cargos se envía el mismo nombre que se muestra.
           $listas = [
-              'fabrica_id' => ['Fábrica', $fabricas],
+              'empresa_id' => ['Fábrica', $fabricas],
               'cargo' => ['Cargo', array_combine($cargos, $cargos)],
               'estado' => ['Estado', $estados],
           ];
@@ -58,7 +58,7 @@ require __DIR__ . '/../../templates/sidebar.php';
           <table class="table table-hover align-middle small mb-0" aria-label="Trabajadores">
             <thead class="table-primary">
               <tr>
-                <th class="ps-3">Trabajador</th><th>DNI</th><th>Cargo</th><th>Fábrica</th>
+                <th class="ps-3">Trabajador</th><th>DNI</th><th>Cargo</th><th>Fábrica</th><th>Sede</th>
                 <th>Estado</th><th class="text-center">Acciones</th>
               </tr>
             </thead>
@@ -89,6 +89,7 @@ require __DIR__ . '/../../templates/sidebar.php';
                   <td class="text-nowrap"><?= textoLista($dni) ?></td>
                   <td><?= textoLista(ucfirst($persona['cargo'])) ?></td>
                   <td><?= textoLista($persona['nombre_empresa'] ?? '—') ?></td>
+                  <td><?= textoLista($persona['sede'] ?? '—') ?></td>
                   <td><span class="badge rounded-pill bg-<?= $estadoColor ?>-subtle text-<?= $estadoColor ?>-emphasis"><?= textoLista(ucfirst($persona['estado'])) ?></span></td>
                   <td class="text-center text-nowrap">
                     <button class="btn btn-sm btn-outline-success border-0" data-bs-toggle="modal" data-bs-target="#ficha"
@@ -106,7 +107,7 @@ require __DIR__ . '/../../templates/sidebar.php';
                 </tr>
               <?php endforeach ?>
               <?php if (!$total): ?>
-                <tr><td colspan="6" class="text-center py-5 text-body-secondary">No se encontraron trabajadores.</td></tr>
+                <tr><td colspan="7" class="text-center py-5 text-body-secondary">No se encontraron trabajadores.</td></tr>
               <?php endif ?>
             </tbody>
           </table>
@@ -162,6 +163,7 @@ require __DIR__ . '/../../templates/sidebar.php';
         <dl class="row mb-0">
           <dt class="col-4">Cargo</dt><dd class="col-8" id="cargoFicha"></dd>
           <dt class="col-4">Fábrica</dt><dd class="col-8" id="fabricaFicha"></dd>
+          <dt class="col-4">Sede</dt><dd class="col-8" id="sedeFicha"></dd>
           <dt class="col-4">Estado</dt><dd class="col-8" id="estadoFicha"></dd>
         </dl>
       </div>
@@ -176,11 +178,12 @@ document.getElementById('ficha').addEventListener('show.bs.modal', function (eve
   const fila = boton.closest('tr')
 
   // Los nombres siguen el orden de las columnas de la tabla.
-  const [trabajador, dni, cargo, fabrica, estado] = fila.cells
+  const [trabajador, dni, cargo, fabrica, sede, estado] = fila.cells
   document.getElementById('nombreFicha').textContent = trabajador.querySelector('strong').textContent
   document.getElementById('dniFicha').textContent = dni.textContent === 'Sin DNI' ? 'Sin DNI' : 'DNI: ' + dni.textContent
   document.getElementById('cargoFicha').textContent = cargo.textContent
   document.getElementById('fabricaFicha').textContent = fabrica.textContent
+  document.getElementById('sedeFicha').textContent = sede.textContent
   document.getElementById('estadoFicha').textContent = estado.textContent
 })
 </script>
