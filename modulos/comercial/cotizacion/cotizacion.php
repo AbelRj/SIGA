@@ -31,6 +31,7 @@ $enCotizaciones = true;
 $listaCotizaciones = $esEdicion;
 require __DIR__ . '/../../../templates/header.php';
 require __DIR__ . '/../../../templates/sidebar.php';
+require __DIR__ . '/../../../crudConfig/datosPlantilla.php';
 
 // Leemos la empresa desde la relación que ya tiene cada cliente.
 $clientes = $conexion->query("
@@ -155,29 +156,28 @@ function texto($valor) {
       <div class="ms-auto text-end">
         <div>Subtotal <strong id="subtotal" class="ms-3"></strong></div>
         <label class="my-2">Gastos generales
-          <input class="form-control form-control-sm d-inline-block" style="width:5rem" type="number" step="0.01" name="gastos_generales" value="<?= $cot['gastos_generales'] ?? 10 ?>"> %
+          <input class="form-control form-control-sm d-inline-block" style="width:5rem" type="number" step="0.01" name="gastos_generales" value="<?= $cot['gastos_generales'] ?? $plantilla['gastos_generales'] ?>"> %
         </label>
         <strong id="gastos" class="ms-3"></strong>
         <div class="bg-warning-subtle rounded p-2 fw-bold">Total <span class="ms-3" id="total"></span></div>
       </div>
     </div>
 
-    <?php require __DIR__ . '/condiciones.php'; ?>
     <hr class="my-4">
     <h2 class="h5 fw-bold mb-3"><i class="bi bi-file-text text-primary me-2"></i>Datos adicionales</h2>
     <div class="row g-3">
       <!-- Las condiciones fijas se muestran como texto y se ajustan al ancho disponible. -->
       <div class="col-lg-6">
-        <strong>EL’ENMOLL proporcionará</strong>
-        <p class="mb-0"><?= texto($proporcionaEmpresa) ?></p>
+        <strong>La empresa proporcionará</strong>
+        <p class="mb-0"><?= texto($plantilla['proporciona_empresa']) ?></p>
       </div>
       <div class="col-lg-6">
         <strong>El cliente proporcionará</strong>
-        <p class="mb-0"><?= texto($proporcionaCliente) ?></p>
+        <p class="mb-0"><?= texto($plantilla['proporciona_cliente']) ?></p>
       </div>
       <div class="col-12">
         <strong>Observaciones</strong>
-        <p class="mb-0"><?= texto($observaciones) ?></p>
+        <p class="mb-0"><?= texto($plantilla['observaciones']) ?></p>
       </div>
       <label class="col-md-6 col-xl-3">Cotización<input class="form-control" name="tipo_cotizacion" value="<?= texto($cot['tipo_cotizacion'] ?? 'A todo costo') ?>"></label>
       <label class="col-md-6 col-xl-3">Tiempo de ejecución<input class="form-control" name="tiempo_ejecucion" value="<?= texto($cot['tiempo_ejecucion'] ?? '') ?>" placeholder="Ej. 07 días"></label>

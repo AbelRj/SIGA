@@ -16,8 +16,14 @@ require __DIR__ . '/../../templates/sidebar.php';
   <div class="p-3 p-xl-4 mb-5">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <h1 class="h3 fw-bold mb-0">Lista de trabajadores</h1>
-
     </div>
+    <?php if (isset($_GET['eliminado'])): ?>
+      <div class="alert alert-success" role="status">Trabajador eliminado correctamente.</div>
+    <?php elseif (isset($_GET['vinculado'])): ?>
+      <div class="alert alert-warning" role="alert">No se puede eliminar al trabajador porque tiene una cuenta de usuario o figura como responsable en el historial de Almacén.</div>
+    <?php elseif (isset($_GET['error_eliminar'])): ?>
+      <div class="alert alert-danger" role="alert">No se pudo eliminar al trabajador.</div>
+    <?php endif ?>
     <div class="card shadow-sm rounded-3">
       <div class="card-body">
         <!-- La búsqueda y los filtros viajan en la URL. listarP.php los lee con $_GET. -->
@@ -103,6 +109,15 @@ require __DIR__ . '/../../templates/sidebar.php';
                        title="Editar" aria-label="Editar trabajador">
                       <i class="bi bi-pencil"></i>
                     </a>
+                    <!-- Confirmar el nombre antes de enviar el ID de esta fila. -->
+                    <form class="d-inline" method="post" action="/SIGA/crudP/eliminarP.php"
+                          data-nombre="<?= textoLista($nombre) ?>"
+                          onsubmit="return confirm('¿Eliminar a ' + this.dataset.nombre + '? Esta acción no se puede deshacer.')">
+                      <input type="hidden" name="id" value="<?= $persona['id'] ?>">
+                      <button type="submit" class="btn btn-danger" title="Eliminar trabajador" aria-label="Eliminar a <?= textoLista($nombre) ?>">
+                        <i class="bi bi-trash" aria-hidden="true"></i>
+                      </button>
+                    </form>
                   </td>
                 </tr>
               <?php endforeach ?>

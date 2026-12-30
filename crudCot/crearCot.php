@@ -31,7 +31,10 @@ $porcentaje = round((float) $_POST['gastos_generales'], 2);
 $total = $subtotal + round($subtotal * $porcentaje / 100, 2);
 
 // 3. Cada clave corresponde a un parámetro de la consulta SQL.
+// Una cotización nueva queda vinculada a la versión vigente al guardarla.
+$plantillaId = $conexion->query('SELECT MAX(id) FROM plantilla_cotizacion')->fetchColumn();
 $cotizacion = [
+    'plantilla_id'      => $plantillaId,
     'numero_cotizacion' => $_POST['numero'],
     'fecha'             => $_POST['fecha'],
     'cliente_id'        => $_POST['cliente_id'],
@@ -45,10 +48,10 @@ $cotizacion = [
     'nota'              => $_POST['nota']
 ];
 
-$sql = "INSERT INTO cotizaciones (numero_cotizacion, fecha, cliente_id, titulo,
+$sql = "INSERT INTO cotizaciones (plantilla_id, numero_cotizacion, fecha, cliente_id, titulo,
                                  subtotal, gastos_generales, total, tipo_cotizacion,
                                  tiempo_ejecucion, disponibilidad, nota)
-        VALUES (:numero_cotizacion, :fecha, :cliente_id, :titulo,
+        VALUES (:plantilla_id, :numero_cotizacion, :fecha, :cliente_id, :titulo,
                 :subtotal, :gastos_generales, :total, :tipo_cotizacion,
                 :tiempo_ejecucion, :disponibilidad, :nota)";
 

@@ -1,25 +1,45 @@
 <?php
 require_once __DIR__ . '/../../../bd.php';
 
-// La cotización guarda el ID del cliente. Consultamos sus datos y los de su empresa.
-$consulta = $conexion->prepare("
-    SELECT q.*, CONCAT_WS(' ', c.nombre, c.apellido_paterno, c.apellido_materno) AS nombre,
-           c.email, c.telefono, c.area, COALESCE(NULLIF(e.razon_social,''), e.nombre_empresa) AS empresa, s.nombre AS sede
-    FROM cotizaciones q JOIN clientes c ON c.id_cliente = q.cliente_id
-    JOIN sedes_empresa s ON s.id = c.sede_id
-    JOIN empresas e ON e.id = s.empresa_id
-    WHERE q.id = ?
-");
-$consulta->execute([$_GET['id'] ?? 0]);
-$cot = $consulta->fetch(PDO::FETCH_ASSOC);
-if (!$cot) {
-    http_response_code(404);
-    exit('Cotización no encontrada.');
+// La vista previa utiliza datos de ejemplo sin crear un cliente ni una cotización.
+if (!empty($vistaPrevia)) {
+    $cot = [
+        'numero_cotizacion'=>'Ejemplo', 'fecha'=>date('Y-m-d'), 'cliente_id'=>'001',
+        'nombre'=>'Contacto de ejemplo', 'email'=>'cliente@example.com', 'telefono'=>'—',
+        'area'=>'Mantenimiento', 'empresa'=>'Empresa de ejemplo', 'sede'=>'Malabrigo',
+        'titulo'=>'Mantenimiento de instalaciones', 'subtotal'=>1000,
+        'gastos_generales'=>$plantilla['gastos_generales'],
+        'total'=>1000 + round(10 * (float) $plantilla['gastos_generales'], 2),
+        'tipo_cotizacion'=>'A todo costo', 'tiempo_ejecucion'=>'07 días',
+        'disponibilidad'=>'Inmediata', 'nota'=>'Precio no incluye IGV'
+    ];
+    $detalle = [
+        ['item'=>'1', 'descripcion'=>'Trabajos de mantenimiento', 'total'=>null],
+        ['item'=>'1.1', 'descripcion'=>'Servicio de mantenimiento', 'unidad_medida'=>'GLB',
+         'cantidad'=>'1.000', 'precio_unitario'=>1000, 'total'=>1000]
+    ];
+} else {
+    // La cotización guarda el ID del cliente. Consultamos sus datos y los de su empresa.
+    $consulta = $conexion->prepare("
+        SELECT q.*, CONCAT_WS(' ', c.nombre, c.apellido_paterno, c.apellido_materno) AS nombre,
+               c.email, c.telefono, c.area, COALESCE(NULLIF(e.razon_social,''), e.nombre_empresa) AS empresa, s.nombre AS sede
+        FROM cotizaciones q JOIN clientes c ON c.id_cliente = q.cliente_id
+        JOIN sedes_empresa s ON s.id = c.sede_id
+        JOIN empresas e ON e.id = s.empresa_id
+        WHERE q.id = ?
+    ");
+    $consulta->execute([$_GET['id'] ?? 0]);
+    $cot = $consulta->fetch(PDO::FETCH_ASSOC);
+    if (!$cot) {
+        http_response_code(404);
+        exit('Cotización no encontrada.');
+    }
+    
+    // Ordenar por posición conserva 1.10 después de 1.9.
+    $detalle = $conexion->prepare("SELECT * FROM detalle_cotizaciones WHERE cotizacion_id = ? ORDER BY orden");
+    $detalle->execute([$cot['id']]);
+    require __DIR__ . '/../../../crudConfig/datosPlantilla.php';
 }
-
-// Ordenar por posición conserva 1.10 después de 1.9.
-$detalle = $conexion->prepare("SELECT * FROM detalle_cotizaciones WHERE cotizacion_id = ? ORDER BY orden");
-$detalle->execute([$cot['id']]);
 
 // Proteger los textos al imprimirlos en HTML y quitar ceros sobrantes en las cantidades.
 function texto($valor) {
@@ -36,21 +56,31 @@ function cantidad($valor) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cotización N.º <?= $cot['numero_cotizacion'] ?></title>
   <link rel="stylesheet" href="/SIGA/node_modules/bootstrap/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="/SIGA/assets/css/cotizacion.css">
+  <link rel="stylesheet" href="/SIGA/assets/css/cotizacion.css?v=<?= filemtime(__DIR__ . '/../../../assets/css/cotizacion.css') ?>">
+  <!-- Aplicar únicamente los colores y el tamaño de la versión seleccionada. -->
+  <style>
+    main { font-size: <?= (int) $plantilla['tamano_letra'] ?>px; }
+    th { background: <?= texto($plantilla['color_encabezado']) ?>; }
+    .detalle tr:nth-child(odd) { background: <?= texto($plantilla['color_fila']) ?>; }
+  </style>
 </head>
 <body>
   <!-- Los controles se ocultan al imprimir o guardar como PDF. -->
   <nav class="d-print-none d-flex justify-content-between my-3">
-    <a href="lista.php" class="btn btn-outline-primary">Lista de cotizaciones</a>
+    <?php if (!empty($vistaPrevia)): ?>
+      <strong>Vista previa · Datos de ejemplo</strong>
+    <?php else: ?>
+      <a href="lista.php" class="btn btn-outline-primary">Lista de cotizaciones</a>
+    <?php endif ?>
     <button class="btn btn-primary" onclick="window.print()">Imprimir / Guardar PDF</button>
   </nav>
   <main>
     <header class="d-flex align-items-end justify-content-between mb-3">
       <div>
-        <img src="/SIGA/img/empresa.jpg" width="85" alt="EL’ENMOLL"><br>
-        Servicios y Mantenimiento EL’ENMOLL E.I.R.L.<br>
-        20539782402<br>Calle Saénz Peña Mz 65 Lt 10, Razurí, Ascope, La Libertad<br>
-        serviciosellen_@hotmail.com<br>981398147
+        <img src="<?= texto($plantilla['logo']) ?>" style="max-width:160px;max-height:58px" alt="Logotipo"><br>
+        <?= texto($plantilla['razon_social']) ?><br>
+        <?= texto($plantilla['ruc']) ?><br><?= texto($plantilla['direccion']) ?><br>
+        <?= texto($plantilla['correo']) ?><br><?= texto($plantilla['telefono']) ?>
       </div>
       <table class="text-end w-auto">
         <tr><th colspan="2">COTIZACIÓN</th></tr>
@@ -92,10 +122,9 @@ function cantidad($valor) {
         <tr><th colspan="5">TOTAL</th><td class="destacado">S/ <?= number_format($cot['total'], 2) ?></td></tr>
       </tbody>
     </table>
-    <!-- Condiciones fijas de la plantilla. Se imprimen en todas las cotizaciones. -->
-    <?php require __DIR__ . '/condiciones.php'; ?>
-    <p class="my-2">Servicios y Mantenimiento EL’ENMOLL proporcionará: <?= texto($proporcionaEmpresa) ?></p>
-    <p>El cliente proporcionará: <?= texto($proporcionaCliente) ?> <?= texto($observaciones) ?></p>
+    <!-- Las condiciones pertenecen a la versión guardada con esta cotización. -->
+    <p class="my-2"><?= texto($plantilla['razon_social']) ?> proporcionará: <?= texto($plantilla['proporciona_empresa']) ?></p>
+    <p>El cliente proporcionará: <?= texto($plantilla['proporciona_cliente']) ?> <?= texto($plantilla['observaciones']) ?></p>
     <footer>
       <strong>Datos adicionales</strong>
       <table>
@@ -103,10 +132,10 @@ function cantidad($valor) {
           <tr><th class="text-end"><?= $etiqueta ?></th><td><span class="<?= $campo === 'nota' ? 'destacado' : '' ?>"><?= texto($cot[$campo]) ?></span></td></tr>
         <?php endforeach ?>
       </table>
-      <p>Quedamos a su disposición para atender sus órdenes de manera inmediata.</p>
+      <p><?= texto($plantilla['despedida']) ?></p>
       <div class="d-flex justify-content-between">
-        <div class="w-50">HOMOLOGADO POR:<br><img class="w-100" src="/SIGA/img/homologacion.png" alt="Homologación"></div>
-        <div style="width:34%">Atentamente,<br><img class="w-100" src="/SIGA/img/firma.png" alt="EL’ENMOLL"></div>
+        <div class="w-50">HOMOLOGADO POR:<br><img class="w-100" src="<?= texto($plantilla['homologacion']) ?>" alt="Homologación"></div>
+        <div style="width:34%">Atentamente,<br><img class="w-100" src="<?= texto($plantilla['firma']) ?>" alt="Firma"></div>
       </div>
     </footer>
   </main>

@@ -40,6 +40,11 @@ $lista = $consulta->fetchAll(PDO::FETCH_ASSOC);
   <div class="bg-body px-4 py-3 shadow-sm">Comercial / <strong>Lista de cotizaciones</strong></div>
   <div class="p-3 p-xl-4 mb-5">
     <h1 class="h3 fw-bold mb-3">Lista de cotizaciones</h1>
+    <?php if (isset($_GET['eliminada'])): ?>
+      <div class="alert alert-success" role="status">Se eliminaron la cotización, sus ítems y su seguimiento.</div>
+    <?php elseif (isset($_GET['error_eliminar'])): ?>
+      <div class="alert alert-danger" role="alert">No se pudo eliminar la cotización. Recarga la lista e inténtalo de nuevo.</div>
+    <?php endif ?>
     <div class="card shadow-sm rounded-3 p-3">
       <!-- La búsqueda queda en la URL para poder volver a los resultados. -->
       <form id="filtrosLista" method="get" role="search" class="row g-2 align-items-end mb-3">
@@ -87,6 +92,15 @@ $lista = $consulta->fetchAll(PDO::FETCH_ASSOC);
                    title="Editar cotización" aria-label="Editar cotización <?= $fila['numero_cotizacion'] ?>">
                   <i class="bi bi-pencil"></i>
                 </a>
+                <!-- Mostrar el número al confirmar y enviar el ID interno de la fila. -->
+                <form class="d-inline" method="post" action="/SIGA/crudCot/eliminarCot.php"
+                      onsubmit="return confirm('¿Eliminar la cotización N.º <?= $fila['numero_cotizacion'] ?>, sus ítems y su seguimiento? Esta acción no se puede deshacer.')">
+                  <input type="hidden" name="id" value="<?= $fila['id'] ?>">
+                  <button type="submit" class="btn btn-sm btn-danger ms-2" title="Eliminar cotización"
+                          aria-label="Eliminar cotización <?= $fila['numero_cotizacion'] ?>">
+                    <i class="bi bi-trash" aria-hidden="true"></i>
+                  </button>
+                </form>
               </td>
             </tr>
           <?php endforeach ?>
